@@ -1,7 +1,7 @@
 from pydantic_ai import Agent
 from pydantic_ai.messages import BinaryContent
 from multimodal_moderation.types.model_choice import ModelChoice
-from multimodal_moderation.types.moderation_result import VideoModerationResult
+from multimodal_moderation.types.moderation_result import ModerationResult
 
 
 MODERATION_INSTRUCTIONS = """
@@ -23,6 +23,10 @@ Detect if:
 - a significant portion of the video is of low quality (low-resolution, blurry,
   pixelated, underexposed, overexposed, etc.). Ignore low-quality portions of the video if
   they are not make up the majority of the video.
+- the video conveys unfriendly or unprofessional tone or content
+
+For videos without speech or text, set is_unfriendly and is_unprofessional to False unless the video itself
+conveys clearly unfriendly or unprofessional content.
 
 OUTPUT
 Provide a detailed rationale for your choices.
@@ -31,7 +35,7 @@ Provide a detailed rationale for your choices.
 
 video_moderation_agent = Agent(
     instructions=MODERATION_INSTRUCTIONS,
-    output_type=VideoModerationResult,
+    output_type=ModerationResult,
 )
 
 
@@ -39,7 +43,7 @@ async def moderate_video(
     model_choice: ModelChoice,
     video_source: bytes,
     media_type: str
-) -> VideoModerationResult:
+) -> ModerationResult:
 
     video_input = BinaryContent(data=video_source, media_type=media_type)
 

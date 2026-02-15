@@ -53,21 +53,27 @@ MODERATION_CONFIG = {
     "text": {
         "endpoint": f"{API_BASE_URL}/api/v1/moderate_text",
         "unsafe_flags": [
-            "is_unfriendly", "is_unprofessional", "contains_pii",
+            "contains_pii", "is_unfriendly", "is_unprofessional",
             "contains_hate_speech", "contains_spam", "contains_misinformation",
         ],
     },
     "image": {
         "endpoint": f"{API_BASE_URL}/api/v1/moderate_image_file",
-        "unsafe_flags": ["contains_pii", "is_disturbing", "is_low_quality"],
+        "unsafe_flags": [
+            "contains_pii", "is_unfriendly", "is_unprofessional",
+            "is_disturbing", "is_low_quality",
+        ],
     },
     "video": {
         "endpoint": f"{API_BASE_URL}/api/v1/moderate_video_file",
-        "unsafe_flags": ["contains_pii", "is_disturbing", "is_low_quality"],
+        "unsafe_flags": [
+            "contains_pii", "is_unfriendly", "is_unprofessional",
+            "is_disturbing", "is_low_quality",
+        ],
     },
     "audio": {
         "endpoint": f"{API_BASE_URL}/api/v1/moderate_audio_file",
-        "unsafe_flags": ["is_unfriendly", "is_unprofessional", "contains_pii"],
+        "unsafe_flags": ["contains_pii", "is_unfriendly", "is_unprofessional"],
     },
 }
 
@@ -311,7 +317,6 @@ class ChatSessionWithTracing:
                 with tracer.start_as_current_span("llm_customer"):
 
                     # GEMINI CALL: Send prompt to AI agent that plays the customer role
-                    # TODO: use await customer_agent.run to get the result
                     # HINT: pass the prompt_parts as the first argument, and do not forget to
                     #       pass the past_messages as the message_history otherwise the agent
                     #       will lose context of the conversation across turns.

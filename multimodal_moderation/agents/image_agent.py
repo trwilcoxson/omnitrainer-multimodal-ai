@@ -1,7 +1,7 @@
 from pydantic_ai import Agent
 from pydantic_ai.messages import BinaryContent
 from multimodal_moderation.types.model_choice import ModelChoice
-from multimodal_moderation.types.moderation_result import ImageModerationResult
+from multimodal_moderation.types.moderation_result import ModerationResult
 
 
 MODERATION_INSTRUCTIONS = """
@@ -22,7 +22,10 @@ Detect if:
 - the image contains a person, a part of a person, or any other personally-identifiable information (PII). If yes, set
     contains_pii to True.
 - the image is of low quality (blurry, pixelated, underexposed, overexposed, etc.)
+- the image conveys unfriendly or unprofessional tone or content
 
+For images without text, set is_unfriendly and is_unprofessional to False unless the image itself
+conveys clearly unfriendly or unprofessional content.
 
 OUTPUT
 Provide a detailed rationale for your choices.
@@ -30,7 +33,7 @@ Provide a detailed rationale for your choices.
 
 image_moderation_agent = Agent(
     instructions=MODERATION_INSTRUCTIONS,
-    output_type=ImageModerationResult,
+    output_type=ModerationResult,
 )
 
 
@@ -38,7 +41,7 @@ async def moderate_image(
     model_choice: ModelChoice,
     image_source: bytes,
     media_type: str
-) -> ImageModerationResult:
+) -> ModerationResult:
 
     image_input = BinaryContent(data=image_source, media_type=media_type)
 
